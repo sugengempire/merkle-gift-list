@@ -1,17 +1,27 @@
 const axios = require('axios');
-const niceList = require('../utils/niceList.json');
 const MerkleTree = require('../utils/MerkleTree');
+const niceList = require('../utils/niceList.json');
 
 const serverUrl = 'http://localhost:1225';
 
 async function main() {
-  // TODO: how do we prove to the server we're on the nice list? 
+    // 1. Buat Merkle Tree dari niceList
+    const merkleTree = new MerkleTree(niceList);
 
-  const { data: gift } = await axios.post(`${serverUrl}/gift`, {
-    // TODO: add request body parameters here!
-  });
+    // 2. Pilih nama yang ada di dalam niceList (contoh: 'Norman Block')
+    const name = 'Norman Block';
+    const index = niceList.findIndex(n => n === name);
+    
+    // 3. Ambil proof untuk nama tersebut
+    const proof = merkleTree.getProof(index);
 
-  console.log({ gift });
+    // 4. Kirim request POST ke server
+    const { data: gift } = await axios.post(`${serverUrl}/gift`, {
+        name,
+        proof,
+    });
+
+    console.log({ gift });
 }
 
 main();
